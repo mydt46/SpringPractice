@@ -1,7 +1,6 @@
 package mydao.SpringPractice.system.exception;
 
 import lombok.extern.slf4j.Slf4j;
-import mydao.SpringPractice.system.dto.BaseException;
 import mydao.SpringPractice.system.dto.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,8 +13,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import jakarta.servlet.http.HttpServletRequest;
 
 import javax.management.relation.RoleNotFoundException;
-import java.util.HashMap;
-import java.util.Map;
 
 @ControllerAdvice
 @ResponseBody
@@ -27,12 +24,12 @@ public class GlobalExceptionHandler {
         ErrorResponse errorResponse = new ErrorResponse(ex.getErrorCode().getMessage(),
                 ex.getErrorCode().getStatus().value(),
                 request.getRequestURI());
-        log.error("occur BaseException:" + errorResponse);
+        log.error("occur BaseException:" + ex.getData());
         return ResponseEntity.status(ex.getErrorCode().getStatus()).body(errorResponse);
     }
 
     /**
-     * 请求参数异常处理
+     * Request parameter exception handling
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex, HttpServletRequest request) {
@@ -52,7 +49,7 @@ public class GlobalExceptionHandler {
                 request.getRequestURI()
         );
 
-        log.error("occur MethodArgumentNotValidException:" + errorResponse);
+        log.error("occur MethodArgumentNotValidException:" + errorResponse.getMessage());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
@@ -63,7 +60,7 @@ public class GlobalExceptionHandler {
                 ex.getErrorCode().getStatus().value(),
                 request.getRequestURI()
         );
-        log.error("occur UserNameAlreadyExistException:" + errorResponse);
+        log.error("occur UserNameAlreadyExistException:" + ex.getData());
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
@@ -75,7 +72,7 @@ public class GlobalExceptionHandler {
                 ex.getErrorCode().getStatus().value(),
                 request.getRequestURI()
         );
-        log.error("occur ResourceNotFoundException:" + errorResponse);
+        log.error("occur ResourceNotFoundException:" + ex.getData());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
 }

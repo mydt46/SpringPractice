@@ -37,7 +37,7 @@ public class JwtTokenUtil {
                 .signWith(SECRET_KEY)
                 .compact();
 
-        return SecurityConstants.TOKEN_PREFIX + tokenPrefix; // 添加 token 前缀 "Bearer ";
+        return SecurityConstants.TOKEN_PREFIX + tokenPrefix; //"Bearer <token>";
     }
 
     public static String getId(String token) {

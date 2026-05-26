@@ -1,4 +1,4 @@
-package mydao.SpringPractice.system.dto;
+package mydao.SpringPractice.system.exception;
 
 import mydao.SpringPractice.system.common.ErrorCode;
 import org.springframework.util.ObjectUtils;

@@ -33,7 +33,7 @@ public class User extends AbstractAuditBase {
     @Column(columnDefinition = "boolean default true")
     private Boolean enabled;
 
-    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     @JsonIgnore
     private List<UserRole> userRoles = new ArrayList<>();
 

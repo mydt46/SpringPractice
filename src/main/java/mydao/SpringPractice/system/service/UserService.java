@@ -1,10 +1,11 @@
 package mydao.SpringPractice.system.service;
 
 import lombok.RequiredArgsConstructor;
+import mydao.SpringPractice.system.common.StringUtils;
 import mydao.SpringPractice.system.entity.Role;
 import mydao.SpringPractice.system.entity.User;
 import mydao.SpringPractice.system.entity.UserRole;
-import mydao.SpringPractice.system.enums.RoleType;
+import mydao.SpringPractice.system.common.RoleType;
 import mydao.SpringPractice.system.exception.RoleNotFoundException;
 import mydao.SpringPractice.system.exception.UserNameAlreadyExistException;
 import mydao.SpringPractice.system.exception.UserNameNotFoundException;
@@ -28,7 +29,6 @@ import java.util.Objects;
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class UserService {
 
-    public static final String USERNAME = "username:";
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserRoleRepository userRoleRepository;
@@ -41,14 +41,19 @@ public class UserService {
         user.setPassword(bCryptPasswordEncoder.encode(userRegisterRequest.getPassword()));
         userRepository.save(user);
         // Assign two roles to users: user and administrator.
-        Role studentRole = roleRepository.findByName(RoleType.USER.getName()).orElseThrow(() -> new RoleNotFoundException(Map.of("roleName", RoleType.USER.getName())));
-        Role managerRole = roleRepository.findByName(RoleType.MANAGER.getName()).orElseThrow(() -> new RoleNotFoundException(Map.of("roleName", RoleType.MANAGER.getName())));
+        Role studentRole = roleRepository
+                .findByName(RoleType.USER.getName())
+                .orElseThrow(() -> new RoleNotFoundException(Map.of("roleName", RoleType.USER.getName())));
+        Role managerRole = roleRepository
+                .findByName(RoleType.MANAGER.getName())
+                .orElseThrow(() -> new RoleNotFoundException(Map.of("roleName", RoleType.MANAGER.getName())));
         userRoleRepository.save(new UserRole(user, studentRole));
         userRoleRepository.save(new UserRole(user, managerRole));
     }
 
     public User find(String userName) {
-        return userRepository.findByUserName(userName).orElseThrow(() -> new UserNameNotFoundException(Map.of(USERNAME, userName)));
+        return userRepository.findByUserName(userName)
+                .orElseThrow(() -> new UserNameNotFoundException(Map.of(StringUtils.USERNAME, userName)));
     }
 
     public void update(UserUpdateRequest userUpdateRequest) {
@@ -65,10 +70,9 @@ public class UserService {
         userRepository.save(user);
     }
 
-
     public void delete(String userName) {
         if (!userRepository.existsByUserName(userName)) {
-            throw new UserNameNotFoundException(Map.of(USERNAME, userName));
+            throw new UserNameNotFoundException(Map.of(StringUtils.USERNAME, userName));
         }
         userRepository.deleteByUserName(userName);
     }
@@ -84,7 +88,7 @@ public class UserService {
     private void ensureUserNameNotExist(String userName) {
         boolean exist = userRepository.findByUserName(userName).isPresent();
         if (exist) {
-            throw new UserNameAlreadyExistException(Map.of(USERNAME, userName));
+            throw new UserNameAlreadyExistException(Map.of(StringUtils.USERNAME, userName));
         }
     }
 }

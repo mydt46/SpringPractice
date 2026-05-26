@@ -42,6 +42,7 @@ public class AuthService {
                 .collect(Collectors.toList());
         String token = JwtTokenUtil.createToken(user.getUserName(), user.getId().toString(), authorities, loginRequest.getRememberMe());
         // stringRedisTemplate.opsForValue().set(user.getId().toString(), token);
+        log.info(token);
         return token;
     }
 
