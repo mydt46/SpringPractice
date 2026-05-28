@@ -1,4 +1,4 @@
-package mydao.SpringPractice.springsecurity.common;
+package mydao.SpringPractice.springsecurity.service;
 
 import lombok.extern.slf4j.Slf4j;
 import mydao.SpringPractice.system.entity.User;
@@ -6,17 +6,17 @@ import mydao.SpringPractice.system.exception.UserNameNotFoundException;
 import mydao.SpringPractice.system.service.UserService;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
 import java.util.Map;
 
-@Component
+@Service
 @Slf4j
-public class CurrentUserUtil {
+public class CurrentUserService {
 
     private final UserService userService;
-    public CurrentUserUtil(UserService userService) {
+    public CurrentUserService(UserService userService) {
         this.userService = userService;
     }
 

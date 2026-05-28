@@ -1,4 +1,4 @@
-package mydao.SpringPractice.springsecurity.controller;
+package mydao.SpringPractice.web;
 
 import mydao.SpringPractice.springsecurity.common.SecurityConstants;
 import mydao.SpringPractice.springsecurity.dto.LoginRequest;

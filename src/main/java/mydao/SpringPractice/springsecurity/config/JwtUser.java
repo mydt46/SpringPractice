@@ -17,9 +17,6 @@ public class JwtUser implements UserDetails {
     public JwtUser() {
     }
 
-    /**
-     * 通过 user 对象创建jwtUser
-     */
     public JwtUser(User user) {
         id = user.getId();
         username = user.getUserName();

@@ -2,7 +2,6 @@ package mydao.SpringPractice.springsecurity.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import mydao.SpringPractice.springsecurity.common.CurrentUserUtil;
 import mydao.SpringPractice.springsecurity.common.JwtTokenUtil;
 import mydao.SpringPractice.springsecurity.config.JwtUser;
 import mydao.SpringPractice.springsecurity.dto.LoginRequest;
@@ -25,7 +24,7 @@ import java.util.stream.Collectors;
 public class AuthService {
     private final UserService userService;
     // private final StringRedisTemplate stringRedisTemplate;
-    private final CurrentUserUtil currentUserUtil;
+    private final CurrentUserService currentUserService;
 
     public String createToken(LoginRequest loginRequest) {
         User user = userService.find(loginRequest.getUsername());
@@ -54,7 +53,7 @@ public class AuthService {
                 return;
             }
 
-            User currentUser = currentUserUtil.getCurrentUser();
+            User currentUser = currentUserService.getCurrentUser();
             if (currentUser != null && currentUser.getId() != null) {
                 String userId = currentUser.getId().toString();
                 log.info("Removing token for user ID: {}", userId);
