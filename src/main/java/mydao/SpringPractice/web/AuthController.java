@@ -21,11 +21,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Void> login(@RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<String> login(@RequestBody LoginRequest loginRequest) {
         String token = authService.createToken(loginRequest);
-        HttpHeaders httpHeaders = new HttpHeaders();
-        httpHeaders.set(SecurityConstants.TOKEN_HEADER, token);
-        return new ResponseEntity<>(httpHeaders, HttpStatus.OK);
+        return new ResponseEntity<>(token, HttpStatus.OK);
     }
 
     @PostMapping("/logout")
