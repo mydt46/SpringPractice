@@ -6,6 +6,7 @@ import mydao.SpringPractice.springsecurity.exception.JwtAuthenticationEntryPoint
 import mydao.SpringPractice.springsecurity.filter.JwtAuthorizationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -26,12 +27,12 @@ import java.util.Collections;
 @EnableWebSecurity
 @Configuration
 public class SecurityConfiguration {
-    //private final StringRedisTemplate stringRedisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
     private final JwtAccessDeniedHandler jwtAccessDeniedHandler;
 
-    public SecurityConfiguration() {
-        //this.stringRedisTemplate = stringRedisTemplate;
+    public SecurityConfiguration(StringRedisTemplate stringRedisTemplate) {
+        this.stringRedisTemplate = stringRedisTemplate;
         this.jwtAuthenticationEntryPoint = new JwtAuthenticationEntryPoint();
         this.jwtAccessDeniedHandler = new JwtAccessDeniedHandler();
     }
@@ -58,8 +59,7 @@ public class SecurityConfiguration {
                         .anyRequest().authenticated()
                 )
                 // Add a custom filter
-                //.addFilterBefore(new JwtAuthorizationFilter(authenticationManager, stringRedisTemplate), UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(new JwtAuthorizationFilter(authenticationManager), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtAuthorizationFilter(authenticationManager, stringRedisTemplate), UsernamePasswordAuthenticationFilter.class)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptionHandling -> exceptionHandling
                         .authenticationEntryPoint(jwtAuthenticationEntryPoint)

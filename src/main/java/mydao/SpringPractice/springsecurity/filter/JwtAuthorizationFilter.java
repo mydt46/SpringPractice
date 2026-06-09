@@ -4,6 +4,7 @@ import io.jsonwebtoken.JwtException;
 import lombok.extern.slf4j.Slf4j;
 import mydao.SpringPractice.springsecurity.common.JwtTokenUtil;
 import mydao.SpringPractice.springsecurity.common.SecurityConstants;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,14 +25,10 @@ import java.io.IOException;
 @Slf4j
 public class JwtAuthorizationFilter extends BasicAuthenticationFilter {
 
-//    private final StringRedisTemplate stringRedisTemplate;
-//    public JwtAuthorizationFilter(AuthenticationManager authenticationManager, StringRedisTemplate stringRedisTemplate) {
-//        super(authenticationManager);
-//        this.stringRedisTemplate = stringRedisTemplate;
-//    }
-
-    public JwtAuthorizationFilter(AuthenticationManager authenticationManager) {
+    private final StringRedisTemplate stringRedisTemplate;
+    public JwtAuthorizationFilter(AuthenticationManager authenticationManager, StringRedisTemplate stringRedisTemplate) {
         super(authenticationManager);
+        this.stringRedisTemplate = stringRedisTemplate;
     }
 
     @Override
@@ -50,20 +47,20 @@ public class JwtAuthorizationFilter extends BasicAuthenticationFilter {
         String tokenValue = token.replace(SecurityConstants.TOKEN_PREFIX, "");
         UsernamePasswordAuthenticationToken authentication = null;
         try {
-//            String previousToken = stringRedisTemplate.opsForValue().get(JwtTokenUtil.getId(tokenValue));
-//            if (previousToken == null) {
-//                log.warn("Token not found in Redis - user may be logged out or token expired");
-//                SecurityContextHolder.clearContext();
-//                chain.doFilter(request, response);
-//                return;
-//            }
-//
-//            if (!token.equals(previousToken)) {
-//                log.warn("Token in request doesn't match stored token - possible token reuse attempt");
-//                SecurityContextHolder.clearContext();
-//                chain.doFilter(request, response);
-//                return;
-//            }
+            String previousToken = stringRedisTemplate.opsForValue().get(JwtTokenUtil.getId(tokenValue));
+            if (previousToken == null) {
+                log.warn("Token not found in Redis - user may be logged out or token expired");
+                SecurityContextHolder.clearContext();
+                chain.doFilter(request, response);
+                return;
+            }
+
+            if (!token.equals(previousToken)) {
+                log.warn("Token in request doesn't match stored token - possible token reuse attempt");
+                SecurityContextHolder.clearContext();
+                chain.doFilter(request, response);
+                return;
+            }
 
             authentication = JwtTokenUtil.getAuthentication(tokenValue);
             if (authentication != null && authentication.getPrincipal() != null) {

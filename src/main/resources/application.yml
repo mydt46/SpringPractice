@@ -21,3 +21,24 @@ spring:
   liquibase:
     enabled: true # run on startup, Default is true
     change-log: classpath:db/changelog/db.changelog-master.xml
+  cache:
+    # After using Spring Cache, you should manually specify `spring.cache.type` if possible.
+    # Although it will automatically adapt to existing cache dependencies,
+    # the order of these dependencies will affect the use of Redis (JCache -> EhCache -> Redis -> Guava).
+    type: REDIS
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      # Connection timeout (ms)
+      timeout: 10000
+      database: 0
+      jedis:
+        pool:
+          # Maximum number of connections in the connection pool (use a negative value to indicate no limit) Default 8
+          max-active: 10
+          # Maximum blocking wait time for the connection pool (negative values indicate no limit). Default: -1
+          max-wait: -1
+          # Maximum number of idle connections in the connection pool. Default: 8
+          max-idle: 8
+          # Minimum number of free connections in the connection pool (default: 0)
+          min-idle: 0

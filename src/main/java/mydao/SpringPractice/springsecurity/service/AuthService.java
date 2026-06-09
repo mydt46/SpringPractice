@@ -8,6 +8,7 @@ import mydao.SpringPractice.springsecurity.dto.LoginRequest;
 import mydao.SpringPractice.system.entity.User;
 import mydao.SpringPractice.system.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -23,7 +24,7 @@ import java.util.stream.Collectors;
 @Slf4j
 public class AuthService {
     private final UserService userService;
-    // private final StringRedisTemplate stringRedisTemplate;
+    private final StringRedisTemplate stringRedisTemplate;
     private final CurrentUserService currentUserService;
 
     public String createToken(LoginRequest loginRequest) {
@@ -40,7 +41,7 @@ public class AuthService {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
         String token = JwtTokenUtil.createToken(user.getUserName(), user.getId().toString(), authorities, loginRequest.getRememberMe());
-        // stringRedisTemplate.opsForValue().set(user.getId().toString(), token);
+        stringRedisTemplate.opsForValue().set(user.getId().toString(), token);
         log.info(token);
         return token;
     }
@@ -57,8 +58,8 @@ public class AuthService {
             if (currentUser != null && currentUser.getId() != null) {
                 String userId = currentUser.getId().toString();
                 log.info("Removing token for user ID: {}", userId);
-//                Boolean deleted = stringRedisTemplate.delete(userId);
-//                log.info("Token deletion result: {}", deleted);
+                Boolean deleted = stringRedisTemplate.delete(userId);
+                log.info("Token deletion result: {}", deleted);
             } else {
                 log.warn("User ID is null, cannot remove token");
             }
