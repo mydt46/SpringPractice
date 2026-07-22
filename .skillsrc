@@ -1,0 +1,29 @@
+registry: https://github.com/HoangNguyen0403/agent-skills-standard
+agents:
+  - codex
+skills:
+  spring-boot:
+    ref: spring-boot-v1.3.3
+  java:
+    ref: java-v1.3.3
+  common:
+    ref: common-v2.1.0
+    exclude:
+      - common-accessibility
+      - common-mobile-animation
+      - common-mobile-ux-core
+      - common-store-changelog
+      - common-ui-design
+  quality-engineering:
+    ref: quality-engineering-v1.5.0
+  database:
+    ref: database-v1.3.4
+    exclude:
+      - database-postgresql
+      - database-mongodb
+custom_overrides: []
+workflows: false
+mcp:
+  enabled: false
+  scope: disabled
+  prompted: true

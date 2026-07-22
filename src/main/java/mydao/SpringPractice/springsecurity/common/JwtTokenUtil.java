@@ -10,6 +10,7 @@ import javax.crypto.SecretKey;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class JwtTokenUtil {
@@ -21,10 +22,27 @@ public class JwtTokenUtil {
 
     public static String createToken(String username, String id, List<String> roles, boolean isRememberMe) {
         long expiration = isRememberMe ? SecurityConstants.EXPIRATION_REMEMBER : SecurityConstants.EXPIRATION;
+        String token = buildToken(username, id, expiration)
+                .claim(SecurityConstants.ROLE_CLAIMS, String.join(",", roles))
+                .claim(SecurityConstants.TOKEN_USE_CLAIM, SecurityConstants.ACCESS_TOKEN_USE)
+                .compact();
+
+        return SecurityConstants.TOKEN_PREFIX + token; //"Bearer <token>";
+    }
+
+    public static String createRefreshToken(String username, String id) {
+        String token = buildToken(username, id, SecurityConstants.REFRESH_EXPIRATION)
+                .claim(SecurityConstants.TOKEN_USE_CLAIM, SecurityConstants.REFRESH_TOKEN_USE)
+                .compact();
+
+        return SecurityConstants.TOKEN_PREFIX + token;
+    }
+
+    private static io.jsonwebtoken.JwtBuilder buildToken(String username, String id, long expiration) {
         final Date createdDate = new Date();
         final Date expirationDate = new Date(createdDate.getTime() + expiration * 1000);
 
-        String tokenPrefix = Jwts.builder()
+        return Jwts.builder()
                 .header()
                 .type(SecurityConstants.TOKEN_TYPE)
                 .and()
@@ -33,16 +51,37 @@ public class JwtTokenUtil {
                 .issuedAt(createdDate)
                 .expiration(expirationDate)
                 .id(id)
-                .claim(SecurityConstants.ROLE_CLAIMS, String.join(",", roles))
-                .signWith(SECRET_KEY)
-                .compact();
-
-        return SecurityConstants.TOKEN_PREFIX + tokenPrefix; //"Bearer <token>";
+                .claim("nonce", UUID.randomUUID().toString())
+                .signWith(SECRET_KEY);
     }
 
     public static String getId(String token) {
         Claims claims = getClaims(token);
         return claims.getId();
+    }
+
+    public static String getUsername(String token) {
+        Claims claims = getClaims(token);
+        return claims.getSubject();
+    }
+
+    public static boolean isRefreshToken(String token) {
+        Claims claims = getClaims(token);
+        return SecurityConstants.REFRESH_TOKEN_USE.equals(claims.get(SecurityConstants.TOKEN_USE_CLAIM));
+    }
+
+    public static String withTokenPrefix(String token) {
+        if (token == null || token.startsWith(SecurityConstants.TOKEN_PREFIX)) {
+            return token;
+        }
+        return SecurityConstants.TOKEN_PREFIX + token;
+    }
+
+    public static String withoutTokenPrefix(String token) {
+        if (token != null && token.startsWith(SecurityConstants.TOKEN_PREFIX)) {
+            return token.substring(SecurityConstants.TOKEN_PREFIX.length());
+        }
+        return token;
     }
 
     public static UsernamePasswordAuthenticationToken getAuthentication(String token) {
@@ -63,7 +102,7 @@ public class JwtTokenUtil {
         return Jwts.parser()
                 .verifyWith(SECRET_KEY)
                 .build()
-                .parseSignedClaims(token)
+                .parseSignedClaims(withoutTokenPrefix(token))
                 .getPayload();
     }
 }

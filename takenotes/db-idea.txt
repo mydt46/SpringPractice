@@ -1,0 +1,32 @@
+CurrTask (
+    taskId,
+    title,
+    description,
+   userId,
+   type(Daily, Weekly, Monthly, quarterly, Semiannual, Annual),
+   status(Ready, Done, Missed, Moved),
+   countedTimes,
+   expectedTimes
+);
+
+CurrTimes (
+    timesId,
+    taskId,
+    expectedDay,
+    status(Ready, Done, Missed, Moved),
+    actionType(daily, Monday, Tuesday, ..., January, February, ... Q1, Q2, ...)
+);
+
+DailyTask (
+    dailyTaskId,
+    userId,
+    taskId,
+    timesId,
+    title,
+    description,
+    type(Daily, Weekly,...)
+    status(Ready,...)
+    taskDate,
+    completedDate,
+    timeCustom,
+);

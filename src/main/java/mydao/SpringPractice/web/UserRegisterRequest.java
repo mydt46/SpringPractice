@@ -13,7 +13,7 @@ import mydao.SpringPractice.system.validator.FullName;
 @NoArgsConstructor
 public class UserRegisterRequest {
     @NotBlank
-    private String userName;
+    private String email;
     @NotBlank
     private String password;
     @FullName
@@ -23,7 +23,7 @@ public class UserRegisterRequest {
     public User toUser() {
         return User.builder()
                 .fullName(this.getFullName())
-                .userName(this.getUserName())
+                .userName(this.getEmail())
                 .enabled(true)
                 .build();
     }

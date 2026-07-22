@@ -12,8 +12,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import jakarta.servlet.http.HttpServletRequest;
 
-import javax.management.relation.RoleNotFoundException;
-
 @ControllerAdvice
 @ResponseBody
 @Slf4j
@@ -65,7 +63,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 
-    @ExceptionHandler(value = {RoleNotFoundException.class, UserNameNotFoundException.class})
+    @ExceptionHandler(value = {
+            RoleNotFoundException.class,
+            UserNameNotFoundException.class,
+            CurrTaskNotFoundException.class,
+            DailyTaskNotFoundException.class
+    })
     public ResponseEntity<ErrorResponse> handleUserNotFoundException(BaseException ex, HttpServletRequest request) {
         ErrorResponse errorResponse = new ErrorResponse(
                 ex.getErrorCode().getMessage(),
@@ -74,5 +77,16 @@ public class GlobalExceptionHandler {
         );
         log.error("occur ResourceNotFoundException:" + ex.getData());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
+    }
+
+    @ExceptionHandler(value = InvalidTaskScheduleException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTaskScheduleException(BaseException ex, HttpServletRequest request) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                ex.getErrorCode().getMessage(),
+                ex.getErrorCode().getStatus().value(),
+                request.getRequestURI()
+        );
+        log.error("occur InvalidTaskScheduleException:" + ex.getData());
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
 }

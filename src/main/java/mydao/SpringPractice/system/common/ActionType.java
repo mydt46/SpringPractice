@@ -1,0 +1,30 @@
+package mydao.SpringPractice.system.common;
+
+public enum ActionType {
+    DAILY,
+    MONDAY,
+    TUESDAY,
+    WEDNESDAY,
+    THURSDAY,
+    FRIDAY,
+    SATURDAY,
+    SUNDAY,
+    JANUARY,
+    FEBRUARY,
+    MARCH,
+    APRIL,
+    MAY,
+    JUNE,
+    JULY,
+    AUGUST,
+    SEPTEMBER,
+    OCTOBER,
+    NOVEMBER,
+    DECEMBER,
+    Q1,
+    Q2,
+    Q3,
+    Q4,
+    H1,
+    H2
+}
