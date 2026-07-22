@@ -36,7 +36,7 @@ public class UserService {
 
     @Transactional(rollbackFor = Exception.class)
     public void save(UserRegisterRequest userRegisterRequest) {
-        ensureUserNameNotExist(userRegisterRequest.getUserName());
+        ensureUserNameNotExist(userRegisterRequest.getEmail());
         User user = userRegisterRequest.toUser();
         user.setPassword(bCryptPasswordEncoder.encode(userRegisterRequest.getPassword()));
         userRepository.save(user);

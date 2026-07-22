@@ -1,7 +1,9 @@
 package mydao.SpringPractice.web;
 
 import mydao.SpringPractice.springsecurity.common.SecurityConstants;
+import mydao.SpringPractice.springsecurity.dto.AuthTokenResponse;
 import mydao.SpringPractice.springsecurity.dto.LoginRequest;
+import mydao.SpringPractice.springsecurity.dto.RefreshTokenRequest;
 import mydao.SpringPractice.springsecurity.service.AuthService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -21,9 +23,19 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<String> login(@RequestBody LoginRequest loginRequest) {
-        String token = authService.createToken(loginRequest);
-        return new ResponseEntity<>(token, HttpStatus.OK);
+    public ResponseEntity<AuthTokenResponse> login(@RequestBody LoginRequest loginRequest) {
+        AuthTokenResponse token = authService.createToken(loginRequest);
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.set(SecurityConstants.TOKEN_HEADER, token.accessToken());
+        return new ResponseEntity<>(token, httpHeaders, HttpStatus.OK);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<AuthTokenResponse> refresh(@RequestBody RefreshTokenRequest refreshTokenRequest) {
+        AuthTokenResponse token = authService.refreshToken(refreshTokenRequest);
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.set(SecurityConstants.TOKEN_HEADER, token.accessToken());
+        return new ResponseEntity<>(token, httpHeaders, HttpStatus.OK);
     }
 
     @PostMapping("/logout")

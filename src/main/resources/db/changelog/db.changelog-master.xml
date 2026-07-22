@@ -8,4 +8,5 @@
 
     <include file="db/changelog/changes/01-insert-role-data.sql"/>
     <include file="db/changelog/changes/02-add-role-data.sql"/>
+    <include file="db/changelog/changes/03-create-cleaning-schedule-tables.sql"/>
 </databaseChangeLog>

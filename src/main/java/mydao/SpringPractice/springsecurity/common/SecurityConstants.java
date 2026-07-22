@@ -3,6 +3,10 @@ package mydao.SpringPractice.springsecurity.common;
 public class SecurityConstants {
 
     public static final String ROLE_CLAIMS = "rol";
+    public static final String TOKEN_USE_CLAIM = "token_use";
+    public static final String ACCESS_TOKEN_USE = "access";
+    public static final String REFRESH_TOKEN_USE = "refresh";
+    public static final String REFRESH_TOKEN_KEY_PREFIX = "refresh:";
 
     /**
      * rememberMe = false, expiration time = 1h
@@ -13,6 +17,11 @@ public class SecurityConstants {
      * rememberMe = true, expiration time = 7 days
      */
     public static final long EXPIRATION_REMEMBER = 60 * 60 * 24 * 7L;
+
+    /**
+     * Refresh token expiration time = 7 days
+     */
+    public static final long REFRESH_EXPIRATION = 60 * 60 * 24 * 7L;
 
     /**
      * The JWT signing key
@@ -31,6 +40,7 @@ public class SecurityConstants {
     // System WHITELIST
     public static final String[] SYSTEM_WHITELIST = {
             "/auth/login",
+            "/auth/refresh",
             "/users/sign-up",
             "/test/**"
     };
